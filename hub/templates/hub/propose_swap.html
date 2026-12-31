@@ -1,0 +1,50 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}Propose Swap - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4 row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header bg-gradient-primary text-white">
+                <h1 class="h5 mb-0"><i class="fas fa-exchange-alt me-2" aria-hidden="true"></i>Propose a Swap</h1>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    Requesting: <strong>{{ requested_item.name }}</strong>
+                    (owned by {{ requested_item.seller.get_full_name|default:requested_item.seller.username }})
+                </p>
+                {% if my_items %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="offered_item_id" class="form-label">Select Your Item to Offer *</label>
+                        <select name="offered_item_id" id="offered_item_id" class="form-select" required>
+                            <option value="">-- Choose an active listing --</option>
+                            {% for item in my_items %}
+                                <option value="{{ item.id }}">
+                                    {{ item.name }} ({% if item.price %}₹{{ item.price }}{% else %}Swap Only{% endif %}, Stock: {{ item.stock_quantity }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message (optional)</label>
+                        <textarea name="message" id="message" rows="3" maxlength="300" class="form-control" placeholder="Share condition details or proposed campus meetup spot..."></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Send Swap Proposal</button>
+                        <a href="{% url 'item_detail' requested_item.id %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning mb-0">
+                    You need at least one active, in-stock listing to offer in exchange.
+                    <a href="{% url 'item_create' %}" class="alert-link">List an item first</a>.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

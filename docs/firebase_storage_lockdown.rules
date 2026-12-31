@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Firebase Storage is no longer actively used by EduCycle (media moved to Cloudinary).
+    // Keep public writes disabled. Review before deploying if legacy assets must stay public.
+    match /{allPaths=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}

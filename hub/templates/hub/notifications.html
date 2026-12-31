@@ -183,7 +183,7 @@ function markAsRead(notificationId) {
     fetch(`/notifications/${notificationId}/read/`, {
         method: 'POST',
         headers: {
-            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-CSRFToken': getCsrfToken(),
         },
     })
     .then(response => response.json())
@@ -248,7 +248,7 @@ function markAllRead() {
     fetch('/notifications/mark-all-read/', {
         method: 'POST',
         headers: {
-            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-CSRFToken': getCsrfToken(),
         },
     })
     .then(response => response.json())

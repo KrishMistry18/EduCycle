@@ -1,0 +1,48 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}{{ item.name }} (Demo) - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="alert alert-warning py-2 small mb-3">
+        <i class="fas fa-flask me-1" aria-hidden="true"></i>
+        <strong>Synthetic Demo Listing:</strong> No real seller account or production data is linked to this item.
+    </div>
+    <a href="{% url 'demo_home' %}" class="btn btn-outline-secondary btn-sm mb-3">
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Back to Demo Catalog
+    </a>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card">
+                <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-100" style="max-height: 380px; object-fit: cover;">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body d-flex flex-column">
+                <div class="mb-2">
+                    <span class="badge bg-secondary">{{ item.category_display }}</span>
+                    <span class="badge bg-light text-dark border">{{ item.condition_display }}</span>
+                    <span class="badge {% if item.available_stock > 0 %}bg-success{% else %}bg-danger{% endif %}">{{ item.available_stock }} available (demo)</span>
+                </div>
+                <h1 class="h3">{{ item.name }}</h1>
+                <p class="text-muted">{{ item.description }}</p>
+                <div class="h3 text-primary mb-3">₹{{ item.price }}</div>
+                {% if item.desired_swap_item %}
+                <p class="small alert alert-info py-2"><strong>Sample Swap Interest:</strong> {{ item.desired_swap_item }}</p>
+                {% endif %}
+                <p class="small text-muted mb-4">Listed by {{ item.seller_name }}</p>
+                {% if item.available_stock > 0 %}
+                <form method="post" action="{% url 'demo_add_to_cart' item.id %}" class="mt-auto">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-shopping-cart me-1" aria-hidden="true"></i>Add to Demo Cart
+                    </button>
+                </form>
+                {% else %}
+                <button type="button" class="btn btn-secondary btn-lg w-100 mt-auto" disabled>Demo Stock Exhausted (Reset Demo to Restock)</button>
+                {% endif %}
+            </div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -191,7 +191,7 @@
                         <div class="form-check">
                             {{ form.terms_accepted }}
                             <label class="form-check-label" for="{{ form.terms_accepted.id_for_label }}">
-                                I agree to the <a href="#" class="text-decoration-none">Terms and Conditions</a> and <a href="#" class="text-decoration-none">Privacy Policy</a> *
+                                I agree to the <a href="{% url 'help_center' %}" class="text-decoration-none">Campus Guidelines</a> and <a href="{% url 'help_center' %}" class="text-decoration-none">Platform Notice</a> *
                             </label>
                         </div>
                         {% if form.terms_accepted.errors %}
@@ -226,7 +226,7 @@
             <div class="col-md-4 text-center">
                 <div class="card border-0 bg-light h-100">
                     <div class="card-body">
-                        <i class="fas fa-dollar-sign text-success mb-2" style="font-size: 2rem;"></i>
+                        <i class="fas fa-rupee-sign text-success mb-2" style="font-size: 2rem;"></i>
                         <h6 class="card-title">Save Money</h6>
                         <p class="card-text small text-muted">Get great deals on textbooks and supplies</p>
                     </div>

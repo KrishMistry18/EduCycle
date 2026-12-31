@@ -1,0 +1,40 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}Edit Review - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4 row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header bg-gradient-primary text-white">
+                <h1 class="h5 mb-0">Edit Review for {{ review.item.name }}</h1>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Rating (1–5) *</label>
+                        <select id="rating" name="rating" class="form-select" required>
+                            {% for val, label in review.RATING_CHOICES %}
+                                <option value="{{ val }}" {% if review.rating == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Review Title *</label>
+                        <input id="title" name="title" type="text" class="form-control" maxlength="255" value="{{ review.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Comment *</label>
+                        <textarea id="comment" name="comment" rows="4" maxlength="2000" class="form-control" required>{{ review.comment }}</textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a href="{% url 'item_detail' review.item.id %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

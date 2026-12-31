@@ -3,170 +3,116 @@
 {% block title %}My Orders - EduCycle{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <h2 class="mb-4"><i class="fas fa-shopping-bag"></i> My Orders</h2>
-            
-            <!-- Tabs -->
-            <ul class="nav nav-tabs mb-4" id="orderTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="bought-tab" data-bs-toggle="tab" data-bs-target="#bought" type="button" role="tab">
-                        <i class="fas fa-shopping-cart"></i> Orders I Bought ({{ bought_orders.count }})
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="sold-tab" data-bs-toggle="tab" data-bs-target="#sold" type="button" role="tab">
-                        <i class="fas fa-store"></i> Orders I Sold ({{ sold_orders.count }})
-                    </button>
-                </li>
-            </ul>
-            
-            <!-- Tab Content -->
-            <div class="tab-content" id="orderTabsContent">
-                <!-- Bought Orders -->
-                <div class="tab-pane fade show active" id="bought" role="tabpanel">
-                    {% if bought_orders %}
-                        <div class="row">
-                            {% for order in bought_orders %}
-                            <div class="col-md-6 col-lg-4 mb-4">
-                                <div class="card shadow-sm h-100">
-                                    <div class="card-header bg-gradient-primary text-white">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <h6 class="mb-0">Order #{{ order.id }}</h6>
-                                            <span class="badge bg-light text-dark">{{ order.get_status_display }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="d-flex align-items-center mb-3">
-                                            <div class="me-3" style="width: 50px; height: 50px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                                                {% if order.orderitem_set.first.item.category == 'textbook' %}
-                                                    <span style="font-size: 1.2rem;">📚</span>
-                                                {% elif order.orderitem_set.first.item.category == 'equipment' %}
-                                                    <span style="font-size: 1.2rem;">🔬</span>
-                                                {% elif order.orderitem_set.first.item.category == 'appliance' %}
-                                                    <span style="font-size: 1.2rem;">⚡</span>
-                                                {% elif order.orderitem_set.first.item.category == 'decor' %}
-                                                    <span style="font-size: 1.2rem;">🎨</span>
-                                                {% else %}
-                                                    <span style="font-size: 1.2rem;">📦</span>
-                                                {% endif %}
-                                            </div>
-                                            <div>
-                                                <h6 class="mb-1">{{ order.orderitem_set.first.item.name }}</h6>
-                                                <small class="text-muted">From {{ order.seller.first_name }} {{ order.seller.last_name }}</small>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="row text-center mb-3">
-                                            <div class="col-6">
-                                                <small class="text-muted">Items</small>
-                                                <div class="fw-bold">{{ order.orderitem_set.count }}</div>
-                                            </div>
-                                            <div class="col-6">
-                                                <small class="text-muted">Total</small>
-                                                <div class="fw-bold text-primary">₹{{ order.total_amount }}</div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="mb-3">
-                                            <small class="text-muted">
-                                                <i class="fas fa-calendar"></i> {{ order.created_at|date:"M d, Y" }}
-                                            </small>
-                                        </div>
-                                        
-                                        <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary btn-sm w-100">
-                                            <i class="fas fa-eye"></i> View Details
-                                        </a>
-                                    </div>
+<div class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h1 class="h3 mb-0"><i class="fas fa-shopping-bag me-2" aria-hidden="true"></i>My Orders</h1>
+        <a href="{% url 'payment_history' %}" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-receipt me-1" aria-hidden="true"></i>Payment History
+        </a>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="orderTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="bought-tab" data-bs-toggle="tab" data-bs-target="#bought" type="button" role="tab">
+                <i class="fas fa-shopping-cart me-1" aria-hidden="true"></i>Purchases ({{ bought_orders.count }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="sold-tab" data-bs-toggle="tab" data-bs-target="#sold" type="button" role="tab">
+                <i class="fas fa-store me-1" aria-hidden="true"></i>Sales ({{ sold_orders.count }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="orderTabsContent">
+        <div class="tab-pane fade show active" id="bought" role="tabpanel">
+            {% if bought_orders %}
+                <div class="row g-4">
+                    {% for order in bought_orders %}
+                    {% with first_oi=order.orderitem_set.first %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Order #{{ order.id }}</span>
+                                <span class="badge bg-light text-dark">{{ order.get_status_display }}</span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h2 class="h6 mb-1">{{ first_oi.item.name|default:"Order items" }}</h2>
+                                <small class="text-muted mb-2">Seller: {{ order.seller.get_full_name|default:order.seller.username }}</small>
+                                <div class="mb-2">
+                                    <span class="badge {% if order.payment_status == 'paid' %}bg-success{% elif order.payment_status == 'cod_pending' %}bg-warning text-dark{% elif order.payment_status == 'failed' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ order.get_payment_status_display }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mb-3">
+                                    <span>{{ order.created_at|date:"M d, Y" }}</span>
+                                    <strong class="text-primary">₹{{ order.total_amount }}</strong>
+                                </div>
+                                <div class="mt-auto d-grid gap-2">
+                                    <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                                    {% if order.status == 'pending' and order.payment_status == 'unpaid' %}
+                                        <a href="{% url 'payment_page' order.id %}" class="btn btn-primary btn-sm">Complete Payment</a>
+                                    {% endif %}
                                 </div>
                             </div>
-                            {% endfor %}
                         </div>
-                    {% else %}
-                        <div class="text-center py-5">
-                            <i class="fas fa-shopping-cart text-muted" style="font-size: 4rem;"></i>
-                            <h4 class="text-muted mt-3">No orders yet</h4>
-                            <p class="text-muted">Start shopping to see your orders here!</p>
-                            <a href="{% url 'item_list' %}" class="btn btn-primary">
-                                <i class="fas fa-store"></i> Browse Items
-                            </a>
-                        </div>
-                    {% endif %}
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
                 </div>
-                
-                <!-- Sold Orders -->
-                <div class="tab-pane fade" id="sold" role="tabpanel">
-                    {% if sold_orders %}
-                        <div class="row">
-                            {% for order in sold_orders %}
-                            <div class="col-md-6 col-lg-4 mb-4">
-                                <div class="card shadow-sm h-100">
-                                    <div class="card-header bg-gradient-success text-white">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <h6 class="mb-0">Order #{{ order.id }}</h6>
-                                            <span class="badge bg-light text-dark">{{ order.get_status_display }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="d-flex align-items-center mb-3">
-                                            <div class="me-3" style="width: 50px; height: 50px; background: linear-gradient(135deg, #e8f5e8 0%, #a5d6a7 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
-                                                {% if order.orderitem_set.first.item.category == 'textbook' %}
-                                                    <span style="font-size: 1.2rem;">📚</span>
-                                                {% elif order.orderitem_set.first.item.category == 'equipment' %}
-                                                    <span style="font-size: 1.2rem;">🔬</span>
-                                                {% elif order.orderitem_set.first.item.category == 'appliance' %}
-                                                    <span style="font-size: 1.2rem;">⚡</span>
-                                                {% elif order.orderitem_set.first.item.category == 'decor' %}
-                                                    <span style="font-size: 1.2rem;">🎨</span>
-                                                {% else %}
-                                                    <span style="font-size: 1.2rem;">📦</span>
-                                                {% endif %}
-                                            </div>
-                                            <div>
-                                                <h6 class="mb-1">{{ order.orderitem_set.first.item.name }}</h6>
-                                                <small class="text-muted">To {{ order.buyer.first_name }} {{ order.buyer.last_name }}</small>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="row text-center mb-3">
-                                            <div class="col-6">
-                                                <small class="text-muted">Items</small>
-                                                <div class="fw-bold">{{ order.orderitem_set.count }}</div>
-                                            </div>
-                                            <div class="col-6">
-                                                <small class="text-muted">Earnings</small>
-                                                <div class="fw-bold text-success">₹{{ order.total_amount }}</div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="mb-3">
-                                            <small class="text-muted">
-                                                <i class="fas fa-calendar"></i> {{ order.created_at|date:"M d, Y" }}
-                                            </small>
-                                        </div>
-                                        
-                                        <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-success btn-sm w-100">
-                                            <i class="fas fa-eye"></i> View Details
-                                        </a>
-                                    </div>
-                                </div>
+            {% else %}
+                <div class="card text-center py-5">
+                    <div class="card-body">
+                        <i class="fas fa-shopping-cart text-muted fa-3x mb-3" aria-hidden="true"></i>
+                        <h2 class="h5 text-muted">No purchases yet</h2>
+                        <p class="text-muted">Browse listings to place your first order.</p>
+                        <a href="{% url 'item_list' %}" class="btn btn-primary btn-sm">Browse Items</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="tab-pane fade" id="sold" role="tabpanel">
+            {% if sold_orders %}
+                <div class="row g-4">
+                    {% for order in sold_orders %}
+                    {% with first_oi=order.orderitem_set.first %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-gradient-success text-white d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Order #{{ order.id }}</span>
+                                <span class="badge bg-light text-dark">{{ order.get_status_display }}</span>
                             </div>
-                            {% endfor %}
+                            <div class="card-body d-flex flex-column">
+                                <h2 class="h6 mb-1">{{ first_oi.item.name|default:"Order items" }}</h2>
+                                <small class="text-muted mb-2">Buyer: {{ order.buyer.get_full_name|default:order.buyer.username }}</small>
+                                <div class="mb-2">
+                                    <span class="badge {% if order.payment_status == 'paid' %}bg-success{% elif order.payment_status == 'cod_pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                        {{ order.get_payment_status_display }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mb-3">
+                                    <span>{{ order.created_at|date:"M d, Y" }}</span>
+                                    <strong class="text-success">₹{{ order.total_amount }}</strong>
+                                </div>
+                                <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-success btn-sm mt-auto">Manage Order</a>
+                            </div>
                         </div>
-                    {% else %}
-                        <div class="text-center py-5">
-                            <i class="fas fa-store text-muted" style="font-size: 4rem;"></i>
-                            <h4 class="text-muted mt-3">No sales yet</h4>
-                            <p class="text-muted">List items to start selling!</p>
-                            <a href="{% url 'item_create' %}" class="btn btn-success">
-                                <i class="fas fa-plus"></i> Add Item
-                            </a>
-                        </div>
-                    {% endif %}
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
                 </div>
-            </div>
+            {% else %}
+                <div class="card text-center py-5">
+                    <div class="card-body">
+                        <i class="fas fa-store text-muted fa-3x mb-3" aria-hidden="true"></i>
+                        <h2 class="h5 text-muted">No sales yet</h2>
+                        <p class="text-muted">List textbooks or equipment to start selling.</p>
+                        <a href="{% url 'item_create' %}" class="btn btn-success btn-sm">Add Item</a>
+                    </div>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>
-{% endblock %} 
+{% endblock %}

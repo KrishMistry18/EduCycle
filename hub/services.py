@@ -11,6 +11,8 @@ class NotificationService:
     @staticmethod
     def send_email_notification(user, subject, message, template_name=None, context=None):
         """Send email notification to user"""
+        if not user or not user.email:
+            return False
         try:
             if template_name and context:
                 message = render_to_string(template_name, context)
@@ -18,14 +20,14 @@ class NotificationService:
             send_mail(
                 subject=subject,
                 message=message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
+                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@educycle.local'),
                 recipient_list=[user.email],
                 fail_silently=False,
             )
-            logger.info(f"Email sent to {user.email}: {subject}")
+            logger.info(f"Email sent to user_id={user.id}: {subject}")
             return True
         except Exception as e:
-            logger.error(f"Failed to send email to {user.email}: {str(e)}")
+            logger.error(f"Failed to send email to user_id={user.id}: {str(e)}")
             return False
 
     @staticmethod

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     UserProfile, Item, Message, Cart, CartItem,
-    Order, OrderItem, Payment, Notification, Review, ChatMessage,
+    Order, OrderItem, Payment, WebhookEvent, Notification, Review, ChatMessage,
     SwapProposal, Watchlist, Report, CollegeDomain, ItemView, MeetupPoint
 )
 
@@ -13,7 +13,7 @@ class UserProfileAdmin(admin.ModelAdmin):
 
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
-    list_display = ['name', 'seller', 'category', 'condition', 'price', 'is_active', 'created_at']
+    list_display = ['name', 'seller', 'category', 'condition', 'price', 'stock_quantity', 'is_active', 'created_at']
     list_filter = ['category', 'condition', 'is_active']
     search_fields = ['name', 'description', 'seller__username']
     ordering = ['-created_at']
@@ -33,8 +33,8 @@ class CartItemAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'buyer', 'seller', 'status', 'total_amount', 'created_at']
-    list_filter = ['status']
+    list_display = ['id', 'buyer', 'seller', 'status', 'payment_status', 'total_amount', 'stock_restored', 'created_at']
+    list_filter = ['status', 'payment_status']
     search_fields = ['buyer__username', 'seller__username']
     ordering = ['-created_at']
 
@@ -44,8 +44,14 @@ class OrderItemAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ['id', 'order', 'amount', 'currency', 'status', 'created_at']
-    list_filter = ['status', 'currency']
+    list_display = ['id', 'order', 'payment_method', 'amount', 'currency', 'status', 'created_at']
+    list_filter = ['status', 'payment_method', 'currency']
+
+@admin.register(WebhookEvent)
+class WebhookEventAdmin(admin.ModelAdmin):
+    list_display = ['provider', 'event_id', 'event_type', 'processed_at']
+    list_filter = ['provider', 'event_type']
+    search_fields = ['event_id']
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
