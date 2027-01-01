@@ -1,0 +1,80 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}Demo Cart & Simulated Checkout - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="alert alert-warning small mb-4">
+        <i class="fas fa-flask me-1" aria-hidden="true"></i>
+        <strong>Simulated Checkout:</strong> Submitting this form simulates an order inside your browser session only.
+        <strong>No real payment is charged</strong> and nothing is written to the production database.
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="h3 mb-0">Demo Shopping Cart</h1>
+        <a href="{% url 'demo_home' %}" class="btn btn-outline-primary btn-sm">Back to Demo Catalog</a>
+    </div>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card"><div class="card-body table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in cart_items %}
+                        <tr>
+                            <td>
+                                <strong>{{ entry.item.name }}</strong>
+                                <div class="small text-muted">{{ entry.item.seller_name }}</div>
+                            </td>
+                            <td>{{ entry.quantity }}</td>
+                            <td>₹{{ entry.item.price }}</td>
+                            <td class="fw-semibold text-primary">₹{{ entry.line_total }}</td>
+                            <td>
+                                <form method="post" action="{% url 'demo_remove_from_cart' entry.item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove item">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card"><div class="card-body">
+                <h2 class="h5 mb-3">Simulated Checkout</h2>
+                <form method="post" action="{% url 'demo_checkout' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="pickup_point" class="form-label small">Campus Pickup Point</label>
+                        <input id="pickup_point" name="pickup_point" class="form-control" value="Main Campus Library" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="payment_mode" class="form-label small">Simulated Payment Mode</label>
+                        <select id="payment_mode" name="payment_mode" class="form-select">
+                            <option value="simulated_card">Simulated Online Payment (No Real Charge)</option>
+                            <option value="simulated_cod">Simulated Cash on Delivery (Unpaid)</option>
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold mb-3">
+                        <span>Total (Simulated):</span>
+                        <span class="text-primary">₹{{ total }}</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Place Simulated Order</button>
+                </form>
+            </div></div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card text-center py-5"><div class="card-body">
+        <p class="text-muted mb-3">Your isolated demo cart is empty.</p>
+        <a href="{% url 'demo_home' %}" class="btn btn-primary btn-sm">Browse Synthetic Listings</a>
+    </div></div>
+    {% endif %}
+</div>
+{% endblock %}

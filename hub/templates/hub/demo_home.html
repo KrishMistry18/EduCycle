@@ -1,0 +1,97 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}Public Recruiter Demo - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="region" aria-label="Demo mode notice">
+        <div>
+            <i class="fas fa-flask me-2" aria-hidden="true"></i>
+            <strong>Isolated Public Demo (Synthetic Data):</strong> All browsing, cart, and checkout actions stay strictly in your browser session.
+            Zero production database writes and zero real payments occur here.
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'demo_cart' %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-shopping-cart me-1" aria-hidden="true"></i>Demo Cart ({{ cart_count }})
+            </a>
+            <a href="{% url 'demo_orders' %}" class="btn btn-sm btn-outline-dark">
+                Orders ({{ orders_count }})
+            </a>
+            <form method="post" action="{% url 'demo_reset' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Reset Demo</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="amazon-search-container mb-4">
+        <div class="search-wrapper">
+            <form method="get" action="{% url 'demo_home' %}" role="search">
+                <div class="search-input-group">
+                    <div class="category-dropdown">
+                        <label for="demo-category" class="visually-hidden">Category</label>
+                        <select id="demo-category" class="category-select" name="category">
+                            <option value="">All Categories</option>
+                            <option value="textbook" {% if category_filter == 'textbook' %}selected{% endif %}>Textbooks</option>
+                            <option value="equipment" {% if category_filter == 'equipment' %}selected{% endif %}>Lab Equipment</option>
+                            <option value="decor" {% if category_filter == 'decor' %}selected{% endif %}>Room Decor</option>
+                            <option value="appliance" {% if category_filter == 'appliance' %}selected{% endif %}>Appliances</option>
+                        </select>
+                        <i class="fas fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+                    </div>
+                    <label for="demo-search" class="visually-hidden">Search demo catalog</label>
+                    <input id="demo-search" type="text" class="search-input" name="search" value="{{ search_query }}" placeholder="Search synthetic student listings...">
+                    <button type="submit" class="search-button" aria-label="Search demo catalog">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Sample Marketplace Catalog</h1>
+        <span class="badge bg-info text-dark">Synthetic Data</span>
+    </div>
+
+    {% if items %}
+    <div class="row g-4">
+        {% for item in items %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 hover-lift">
+                <div style="height: 170px; position: relative; overflow: hidden; background: var(--surface-muted);">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-100 h-100" style="object-fit: cover;" loading="lazy">
+                    <span class="badge {% if item.available_stock > 0 %}bg-success{% else %}bg-danger{% endif %} position-absolute top-0 end-0 m-2">
+                        {% if item.available_stock > 0 %}{{ item.available_stock }} left{% else %}Sold Out{% endif %}
+                    </span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-1">
+                        <span class="badge bg-secondary">{{ item.category_display }}</span>
+                        <span class="badge bg-light text-dark border">{{ item.condition_display }}</span>
+                    </div>
+                    <h2 class="h6 card-title mt-1">{{ item.name }}</h2>
+                    <div class="text-primary fw-bold mb-2">₹{{ item.price }}</div>
+                    <small class="text-muted mb-3">{{ item.seller_name }}</small>
+                    <div class="mt-auto d-grid gap-2">
+                        <a href="{% url 'demo_item_detail' item.id %}" class="btn btn-outline-primary btn-sm">View Details</a>
+                        {% if item.available_stock > 0 %}
+                        <form method="post" action="{% url 'demo_add_to_cart' item.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success btn-sm w-100">Add to Demo Cart</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card text-center py-5"><div class="card-body">
+        <p class="text-muted">No sample items match your filter.</p>
+        <a href="{% url 'demo_home' %}" class="btn btn-primary btn-sm">Reset Filters</a>
+    </div></div>
+    {% endif %}
+</div>
+{% endblock %}

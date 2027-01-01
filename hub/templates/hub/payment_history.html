@@ -3,174 +3,79 @@
 {% block title %}Payment History - EduCycle{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>
-                    <i class="fas fa-credit-card text-primary"></i> Payment History
-                </h1>
-                <div>
-                    <a href="{% url 'orders' %}" class="btn btn-outline-primary">
-                        <i class="fas fa-arrow-left"></i> Back to Orders
-                    </a>
+<div class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h1 class="h3 mb-0"><i class="fas fa-receipt me-2" aria-hidden="true"></i>Payment History</h1>
+        <a href="{% url 'orders' %}" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Back to Orders
+        </a>
+    </div>
+
+    {% if payments %}
+    <div class="card">
+        <div class="card-body">
+            {% for payment in payments %}
+            <div class="row align-items-center g-2 {% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+                <div class="col-md-3">
+                    <strong>Order #{{ payment.order.id }}</strong>
+                    <div class="small text-muted">{{ payment.created_at|date:"M d, Y H:i" }}</div>
+                </div>
+                <div class="col-md-2">
+                    <span class="badge {% if payment.status == 'completed' %}bg-success{% elif payment.status == 'pending' %}bg-warning text-dark{% elif payment.status == 'failed' %}bg-danger{% elif payment.status == 'refunded' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                        {{ payment.get_status_display }}
+                    </span>
+                </div>
+                <div class="col-md-2">
+                    <strong>₹{{ payment.amount }}</strong>
+                    <div class="small text-muted">{{ payment.currency }}</div>
+                </div>
+                <div class="col-md-3 small text-muted">
+                    {{ payment.get_payment_method_display }}
+                </div>
+                <div class="col-md-2 text-md-end d-flex gap-1 justify-content-md-end">
+                    <a href="{% url 'order_detail' payment.order.id %}" class="btn btn-sm btn-outline-primary">Order</a>
+                    {% if payment.status == 'completed' and payment.payment_method == 'stripe' %}
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="requestRefund({{ payment.id }})">Refund</button>
+                    {% endif %}
                 </div>
             </div>
-            
-            {% if payments %}
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card shadow">
-                            <div class="card-body">
-                                {% for payment in payments %}
-                                    <div class="payment-item border-bottom py-3 {% if not forloop.last %}mb-3{% endif %}">
-                                        <div class="row align-items-center">
-                                            <div class="col-md-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="payment-icon me-3">
-                                                        {% if payment.stripe_payment_intent_id %}
-                                                            <i class="fas fa-credit-card text-primary"></i>
-                                                        {% elif payment.stripe_charge_id and not payment.stripe_payment_intent_id %}
-                                                            <i class="fas fa-mobile-alt text-success"></i>
-                                                        {% else %}
-                                                            <i class="fas fa-money-bill-wave text-warning"></i>
-                                                        {% endif %}
-                                                    </div>
-                                                    <div>
-                                                        <h6 class="mb-1">Order #{{ payment.order.id }}</h6>
-                                                        <small class="text-muted">{{ payment.created_at|date:"M d, Y" }}</small>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <div class="col-md-2">
-                                                <span class="badge 
-                                                    {% if payment.status == 'completed' %}bg-success
-                                                    {% elif payment.status == 'pending' %}bg-warning
-                                                    {% elif payment.status == 'failed' %}bg-danger
-                                                    {% elif payment.status == 'refunded' %}bg-info
-                                                    {% else %}bg-secondary{% endif %}">
-                                                    {{ payment.get_status_display }}
-                                                </span>
-                                            </div>
-                                            
-                                            <div class="col-md-2">
-                                                <strong>₹{{ payment.amount }}</strong>
-                                                <br>
-                                                <small class="text-muted">{{ payment.currency }}</small>
-                                            </div>
-                                            
-                                            <div class="col-md-3">
-                                                <div class="payment-details">
-                                                    {% if payment.stripe_payment_intent_id %}
-                                                        <small class="text-muted">Stripe Payment</small>
-                                                    {% elif payment.stripe_charge_id and not payment.stripe_payment_intent_id %}
-                                                        <small class="text-muted">Razorpay Payment</small>
-                                                    {% else %}
-                                                        <small class="text-muted">Cash on Delivery</small>
-                                                    {% endif %}
-                                                    <br>
-                                                    {% if payment.stripe_payment_intent_id %}
-                                                        <small class="text-muted">ID: {{ payment.stripe_payment_intent_id|slice:":8" }}...</small>
-                                                    {% elif payment.stripe_charge_id %}
-                                                        <small class="text-muted">ID: {{ payment.stripe_charge_id|slice:":8" }}...</small>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                            
-                                            <div class="col-md-2 text-end">
-                                                <div class="btn-group" role="group">
-                                                    <a href="{% url 'order_detail' payment.order.id %}" 
-                                                       class="btn btn-sm btn-outline-primary">
-                                                        <i class="fas fa-eye"></i> View Order
-                                                    </a>
-                                                    {% if payment.status == 'completed' %}
-                                                        <button type="button" class="btn btn-sm btn-outline-warning" 
-                                                                onclick="requestRefund({{ payment.id }})">
-                                                            <i class="fas fa-undo"></i> Refund
-                                                        </button>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% else %}
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body text-center py-5">
-                                <i class="fas fa-credit-card text-muted" style="font-size: 3rem;"></i>
-                                <h4 class="mt-3 text-muted">No Payment History</h4>
-                                <p class="text-muted">You haven't made any payments yet. Start shopping to see your payment history here.</p>
-                                <a href="{% url 'item_list' %}" class="btn btn-primary">
-                                    <i class="fas fa-shopping-cart"></i> Browse Items
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
+            {% endfor %}
         </div>
     </div>
+    {% else %}
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-credit-card text-muted fa-3x mb-3" aria-hidden="true"></i>
+            <h2 class="h5 text-muted">No payment records yet</h2>
+            <p class="text-muted">Payments and Cash on Delivery reservations will appear here.</p>
+            <a href="{% url 'item_list' %}" class="btn btn-primary btn-sm">Browse Items</a>
+        </div>
+    </div>
+    {% endif %}
 </div>
+{% endblock %}
 
+{% block extra_scripts %}
 <script>
 function requestRefund(paymentId) {
-    if (confirm('Are you sure you want to request a refund for this payment?')) {
-        fetch(`/payment/refund/${paymentId}/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
-            },
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert('Refund request submitted successfully!');
-                location.reload();
-            } else {
-                alert('Refund request failed. Please try again.');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Refund request failed. Please try again.');
-        });
-    }
+    if (!confirm('Request a refund for this completed Stripe payment?')) return;
+    fetch(`/payment/refund/${paymentId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken(),
+            'Accept': 'application/json',
+        },
+    })
+    .then(async r => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
+    .then(({ ok, data }) => {
+        if (ok && data.success) {
+            alert(data.message || 'Refund processed.');
+            location.reload();
+        } else {
+            alert(data.error || 'Refund could not be processed.');
+        }
+    })
+    .catch(() => alert('Network error while requesting refund.'));
 }
 </script>
-
-<style>
-.payment-item {
-    transition: background-color 0.3s ease;
-}
-
-.payment-item:hover {
-    background-color: #f8f9fa;
-    border-radius: 0.375rem;
-    padding: 0.5rem;
-    margin: -0.5rem;
-}
-
-.payment-icon i {
-    font-size: 1.5rem;
-}
-
-.payment-details {
-    line-height: 1.2;
-}
-
-.btn-group .btn {
-    margin-right: 0.25rem;
-}
-
-.btn-group .btn:last-child {
-    margin-right: 0;
-}
-</style>
-{% endblock %} 
+{% endblock %}

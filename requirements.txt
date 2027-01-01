@@ -1,39 +1,32 @@
 # ─── Core Django ─────────────────────────────────────────────
-Django==5.2
-djangorestframework==3.14.0
-django-cors-headers==4.3.1
+Django>=5.2.1,<5.3
+djangorestframework>=3.15.2,<4.0
+django-cors-headers>=4.4.0,<5.0
 
 # ─── Authentication ───────────────────────────────────────────
 djangorestframework-simplejwt==5.5.1
 
 # ─── API Utilities ────────────────────────────────────────────
-django-filter==23.5
-drf-yasg==1.21.7
-
-# ─── Rate Limiting ────────────────────────────────────────────
-django-ratelimit==4.1.0
+django-filter>=24.2,<26.0
 
 # ─── Database (PostgreSQL for Supabase/Vercel) ────────────────
-dj-database-url==2.1.0
-psycopg2-binary==2.9.10
+dj-database-url>=2.2.0,<3.0
+psycopg2-binary>=2.9.10
 
 # ─── Payments ─────────────────────────────────────────────────
 stripe>=7.0.0
 
 # ─── Image Processing ─────────────────────────────────────────
-Pillow>=10.0.0
+Pillow>=10.4.0
 
 # ─── Environment Variables ────────────────────────────────────
-python-dotenv==1.0.0
+python-dotenv>=1.0.1,<2.0
 
 # ─── Production Server ────────────────────────────────────────
-gunicorn==21.2.0
-whitenoise==6.6.0
-
-# ─── Utilities ────────────────────────────────────────────────
-setuptools>=68.0.0
+gunicorn>=22.0.0
+whitenoise>=6.7.0,<7.0
 
 # ─── Storage ──────────────────────────────────────────────────
-django-storages==1.14.2
-cloudinary==1.38.0
+django-storages>=1.14.2
+cloudinary>=1.38.0
 dj3-cloudinary-storage==0.0.6

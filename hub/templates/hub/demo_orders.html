@@ -1,0 +1,42 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}Demo Orders - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <span class="small"><i class="fas fa-flask me-1" aria-hidden="true"></i><strong>Simulated Session Orders:</strong> Stored in your browser session only.</span>
+        <div class="d-flex gap-2">
+            <a href="{% url 'demo_home' %}" class="btn btn-sm btn-primary">Demo Catalog</a>
+            <form method="post" action="{% url 'demo_reset' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Reset Demo</button>
+            </form>
+        </div>
+    </div>
+
+    <h1 class="h3 mb-3">Demo Order History</h1>
+    {% for order in orders %}
+    <div class="card mb-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <strong>{{ order.id }}</strong>
+            <span class="badge bg-info text-dark">{{ order.status }}</span>
+        </div>
+        <div class="card-body">
+            <p class="small text-muted mb-2">{{ order.created_at }} &bull; Pickup: {{ order.pickup_point }} &bull; {{ order.payment_mode }}</p>
+            <ul class="mb-2">
+                {% for line in order.items %}
+                    <li>{{ line.quantity }}&times; {{ line.name }} &mdash; ₹{{ line.line_total }}</li>
+                {% endfor %}
+            </ul>
+            <strong>Total (Simulated): ₹{{ order.total }}</strong>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card text-center py-5"><div class="card-body">
+        <p class="text-muted mb-3">No simulated orders yet. Add an item from the demo catalog to try checkout.</p>
+        <a href="{% url 'demo_home' %}" class="btn btn-primary btn-sm">Launch Demo Catalog</a>
+    </div></div>
+    {% endfor %}
+</div>
+{% endblock %}

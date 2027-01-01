@@ -23,12 +23,20 @@ media/item_images/
 !media/.gitkeep
 !media/item_images/.gitkeep
 
-# ─── Environment ─────────────────────────────────────────────
+# ─── Environment & Secrets ───────────────────────────────────
 .env
-.env.local
+.env.*
 !.env.example
+*-firebase-adminsdk-*.json
 edycycle-2b8e7-firebase-adminsdk-fbsvc-888063912e.json
+*.pem
+*.key
 *_firebase.py
+cloudinary_script.py
+list_cloudinary.py
+upload_exact_names.py
+check_urls.py
+fetch_html.py
 seed_new_items.py
 update_images.py
 

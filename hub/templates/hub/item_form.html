@@ -48,7 +48,7 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="{{ form.price.id_for_label }}" class="form-label">
                                         <i class="fas fa-rupee-sign"></i> Price (₹)
@@ -62,24 +62,45 @@
                                         {{ form.price.errors.0 }}
                                     </div>
                                     {% endif %}
-                                    <div class="form-text">Leave empty if you want to swap only</div>
+                                    <div class="form-text">Leave empty for swap only</div>
                                 </div>
                             </div>
-                            
-                            <div class="col-md-6">
+
+                            <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="{{ form.desired_swap_item.id_for_label }}" class="form-label">
-                                        <i class="fas fa-exchange-alt"></i> Desired Swap Item
+                                    <label for="{{ form.condition.id_for_label }}" class="form-label">
+                                        <i class="fas fa-star-half-alt"></i> Condition
                                     </label>
-                                    {{ form.desired_swap_item }}
-                                    {% if form.desired_swap_item.errors %}
+                                    {{ form.condition }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.stock_quantity.id_for_label }}" class="form-label">
+                                        <i class="fas fa-boxes"></i> Stock Qty *
+                                    </label>
+                                    {{ form.stock_quantity }}
+                                    {% if form.stock_quantity.errors %}
                                     <div class="invalid-feedback d-block">
-                                        {{ form.desired_swap_item.errors.0 }}
+                                        {{ form.stock_quantity.errors.0 }}
                                     </div>
                                     {% endif %}
-                                    <div class="form-text">What would you like to swap this for?</div>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.desired_swap_item.id_for_label }}" class="form-label">
+                                <i class="fas fa-exchange-alt"></i> Desired Swap Item (Optional)
+                            </label>
+                            {{ form.desired_swap_item }}
+                            {% if form.desired_swap_item.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.desired_swap_item.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">What would you like to swap this for?</div>
                         </div>
 
                         <div class="mb-3">

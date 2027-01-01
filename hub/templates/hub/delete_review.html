@@ -1,0 +1,21 @@
+{% extends 'hub/base.html' %}
+
+{% block title %}Delete Review - EduCycle{% endblock %}
+
+{% block content %}
+<div class="mt-4 row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-body">
+                <h1 class="h5 text-danger mb-3">Delete Review?</h1>
+                <p>Are you sure you want to delete your review &ldquo;<strong>{{ review.title }}</strong>&rdquo; for <strong>{{ review.item.name }}</strong>?</p>
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                    <a href="{% url 'item_detail' review.item.id %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
