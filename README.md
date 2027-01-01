@@ -43,7 +43,7 @@ Students frequently need textbooks, lab coats, calculators, and hostel appliance
 - **In-App Notifications:** User-scoped notification inbox with POST-only CSRF-protected read markers and unread badge polling (every page load, not WebSockets).
 - **Rule-Based Help Assistant (`/chatbot/`):** Deterministic keyword/pattern-matching FAQ helper with session-isolated chat history and XSS-safe `textContent` rendering. Clearly labeled *Rule-Based FAQ (No LLM)*.
 - **Price Estimator API (`/api/ai/suggest-price/`):** Uses a deterministic category/condition heuristic (`method: "rule_based_estimate"`). Only attempts OpenAI if `OPENAI_API_KEY` is explicitly configured and the `openai` package is installed.
-- **Public Recruiter Demo (`/demo/`):** Isolated, session-only synthetic marketplace catalog (8 sample student listings), search/filter, demo cart, clearly labeled simulated checkout (zero charges, zero database writes), order history, and one-click reset.
+- **Public Recruiter Demo (`/demo/`):** Isolated, session-only synthetic marketplace catalog (8 sample student listings), search/filter, demo cart, clearly labeled simulated checkout (zero charges or production marketplace record writes), order history, and one-click reset. Fixed public Cloudinary delivery URLs serve the sample photos without requiring storage API credentials or local untracked media.
 - **Dark / Light Theme:** CSS variable theme toggle persisted in `localStorage`.
 
 ---
