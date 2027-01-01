@@ -648,3 +648,225 @@ class TemplateAndChatbotSmokeTests(BaseMarketplaceTestCase):
         body = post_resp.json()['response'].lower()
         self.assertNotIn('openai', body)
         self.assertNotIn('gpt', body)
+
+
+class DynamicFolderCloudinaryStorageTests(TestCase):
+    """
+    Tests for DynamicFolderCloudinaryStorage using mocked Cloudinary SDK/HTTP calls
+    and a fake non-secret test URI (zero live Cloudinary API calls).
+    """
+
+    FAKE_URI = 'cloudinary://000000000000000:fake_test_secret_not_real@dphufuuhb'
+
+    def _get_storage(self):
+        import os
+        import cloudinary
+        with patch.dict(os.environ, {'CLOUDINARY_URL': self.FAKE_URI}):
+            from .storage import DynamicFolderCloudinaryStorage
+            cloudinary.config(
+                cloud_name='dphufuuhb',
+                api_key='000000000000000',
+                api_secret='fake_test_secret_not_real',
+                secure=True,
+            )
+            return DynamicFolderCloudinaryStorage()
+
+    def test_settings_selects_custom_storage_when_cloudinary_url_set(self):
+        import os
+        import importlib
+        import EduCycle.settings as app_settings
+        with patch.dict(os.environ, {'CLOUDINARY_URL': self.FAKE_URI}, clear=False):
+            importlib.reload(app_settings)
+            try:
+                self.assertEqual(
+                    app_settings.STORAGES['default']['BACKEND'],
+                    'hub.storage.DynamicFolderCloudinaryStorage',
+                )
+                self.assertEqual(app_settings.CLOUDINARY_ASSET_FOLDER, 'media/item_images')
+                self.assertFalse(app_settings.CLOUDINARY_ALLOW_DELETE)
+                self.assertIn('cloudinary_storage', app_settings.INSTALLED_APPS)
+            finally:
+                os.environ.pop('CLOUDINARY_URL', None)
+                importlib.reload(app_settings)
+
+    @patch('cloudinary.uploader.upload')
+    def test_upload_uses_asset_folder_unique_name_and_overwrite_false(self, mock_upload):
+        storage = self._get_storage()
+        seen_public_ids = []
+
+        def fake_upload(content, **opts):
+            seen_public_ids.append(opts['public_id'])
+            return {
+                'public_id': f"{opts['asset_folder']}/{opts['public_id']}",
+                'asset_folder': opts['asset_folder'],
+            }
+
+        mock_upload.side_effect = fake_upload
+
+        f1 = SimpleUploadedFile('book.png', _make_png_bytes(), content_type='image/png')
+        f2 = SimpleUploadedFile('book.png', _make_png_bytes(), content_type='image/png')
+        r1 = storage._save('item_images/book.png', f1)
+        r2 = storage._save('item_images/book.png', f2)
+
+        self.assertEqual(mock_upload.call_count, 2)
+        for call in mock_upload.call_args_list:
+            opts = call.kwargs
+            self.assertEqual(opts['asset_folder'], 'media/item_images')
+            self.assertTrue(opts['use_asset_folder_as_public_id_prefix'])
+            self.assertTrue(opts['unique_filename'])
+            self.assertFalse(opts['overwrite'])
+            self.assertNotIn('folder', opts)
+
+        self.assertNotEqual(seen_public_ids[0], seen_public_ids[1])
+        self.assertTrue(r1.startswith('media/item_images/book_'))
+        self.assertTrue(r2.startswith('media/item_images/book_'))
+        self.assertNotEqual(r1, r2)
+
+    @patch('cloudinary.uploader.upload')
+    def test_bare_filename_and_prefixed_path_route_to_media_item_images(self, mock_upload):
+        storage = self._get_storage()
+        mock_upload.return_value = {'public_id': 'media/item_images/photo_abc123'}
+
+        storage._save('photo.png', SimpleUploadedFile('photo.png', _make_png_bytes(), content_type='image/png'))
+        self.assertEqual(mock_upload.call_args.kwargs['asset_folder'], 'media/item_images')
+
+        storage._save(
+            'media/item_images/photo.png',
+            SimpleUploadedFile('photo.png', _make_png_bytes(), content_type='image/png'),
+        )
+        self.assertEqual(mock_upload.call_args.kwargs['asset_folder'], 'media/item_images')
+
+    def test_existing_url_compatibility_including_root_folder_assets(self):
+        storage = self._get_storage()
+
+        # Legacy Django DB value: item_images/<file>
+        legacy_url = storage.url('item_images/ipad_air_1780823712450.png')
+        self.assertTrue(legacy_url.startswith('https://res.cloudinary.com/dphufuuhb/'))
+        self.assertIn('/media/item_images/ipad_air_1780823712450.png', legacy_url)
+        self.assertNotIn('/media/media/', legacy_url)
+
+        # Already prefixed public_id (saved by DynamicFolderCloudinaryStorage)
+        prefixed_url = storage.url('media/item_images/book_abc123def456')
+        self.assertIn('/media/item_images/book_abc123def456', prefixed_url)
+        self.assertNotIn('/media/media/', prefixed_url)
+
+        # Root-folder asset (no directory separator): preserved without prepending media/
+        root_url = storage.url('my_demo_sample_image')
+        self.assertTrue(root_url.endswith('/my_demo_sample_image'))
+        self.assertNotIn('/media/my_demo_sample_image', root_url)
+
+        # Absolute URL stored verbatim
+        abs_url = 'https://res.cloudinary.com/dphufuuhb/image/upload/v123/legacy_root.png'
+        self.assertEqual(storage.url(abs_url), abs_url)
+
+    def test_empty_file_and_bad_response_error_handling(self):
+        storage = self._get_storage()
+        empty = SimpleUploadedFile('empty.png', b'', content_type='image/png')
+        with self.assertRaises(ValueError):
+            storage._save('item_images/empty.png', empty)
+
+        import cloudinary.exceptions
+        with patch('cloudinary.uploader.upload', side_effect=cloudinary.exceptions.Error('Unauthorized')):
+            with self.assertRaises(cloudinary.exceptions.Error):
+                storage._save(
+                    'item_images/book.png',
+                    SimpleUploadedFile('book.png', _make_png_bytes(), content_type='image/png'),
+                )
+
+        with patch('cloudinary.uploader.upload', return_value={}):
+            with self.assertRaises(RuntimeError):
+                storage._save(
+                    'item_images/book.png',
+                    SimpleUploadedFile('book.png', _make_png_bytes(), content_type='image/png'),
+                )
+
+    @patch('requests.head')
+    def test_exists_handles_status_codes_and_timeouts(self, mock_head):
+        import requests
+        storage = self._get_storage()
+
+        mock_head.return_value.status_code = 200
+        self.assertTrue(storage.exists('item_images/ipad_air_1780823712450.png'))
+        self.assertIn('timeout', mock_head.call_args.kwargs)
+
+        mock_head.return_value.status_code = 404
+        self.assertFalse(storage.exists('item_images/missing.png'))
+
+        mock_head.return_value.status_code = 403
+        with self.assertRaises(RuntimeError):
+            storage.exists('item_images/forbidden.png')
+
+        mock_head.side_effect = requests.Timeout('timeout')
+        with self.assertRaises(RuntimeError):
+            storage.exists('item_images/slow.png')
+
+    @override_settings(CLOUDINARY_ALLOW_DELETE=False)
+    @patch('cloudinary.uploader.destroy')
+    def test_delete_is_skipped_by_default_and_listdir_disabled(self, mock_destroy):
+        storage = self._get_storage()
+        self.assertFalse(storage.delete('media/item_images/book_abc123'))
+        mock_destroy.assert_not_called()
+        with self.assertRaises(NotImplementedError):
+            storage.listdir('media/item_images')
+
+    @patch('cloudinary.uploader.destroy')
+    @patch('cloudinary.uploader.upload')
+    def test_item_create_and_edit_image_replacement_without_destroy(self, mock_upload, mock_destroy):
+        storage = self._get_storage()
+        counter = {'n': 0}
+
+        def fake_upload(content, **opts):
+            counter['n'] += 1
+            return {'public_id': f"media/item_images/item_{counter['n']}_{opts['public_id']}"}
+
+        mock_upload.side_effect = fake_upload
+
+        seller = User.objects.create_user(
+            username='cldseller', email='cldseller@example.edu', password='StrongPassword!123'
+        )
+        self.client.force_login(seller)
+
+        with patch('django.core.files.storage.default_storage._wrapped', storage), \
+             patch('hub.models.Item._meta.get_field', wraps=Item._meta.get_field):
+            img_field = Item._meta.get_field('image1')
+            orig_storage = img_field.storage
+            img_field.storage = storage
+            try:
+                resp_create = self.client.post(
+                    reverse('item_create'),
+                    {
+                        'name': 'Engineering Mechanics',
+                        'description': 'Clean textbook with solved examples.',
+                        'category': 'textbook',
+                        'condition': 'like_new',
+                        'price': '350.00',
+                        'stock_quantity': 1,
+                        'image1': SimpleUploadedFile('mech.png', _make_png_bytes(), content_type='image/png'),
+                    },
+                )
+                self.assertEqual(resp_create.status_code, 302)
+                created = Item.objects.get(name='Engineering Mechanics')
+                first_name = created.image1.name
+                self.assertTrue(first_name.startswith('media/item_images/'))
+
+                # Replace image on edit — uploads new unique asset, never deletes old one
+                resp_edit = self.client.post(
+                    reverse('item_edit', args=[created.id]),
+                    {
+                        'name': 'Engineering Mechanics (Updated)',
+                        'description': 'Clean textbook with solved examples.',
+                        'category': 'textbook',
+                        'condition': 'good',
+                        'price': '320.00',
+                        'stock_quantity': 1,
+                        'image1': SimpleUploadedFile('mech2.png', _make_png_bytes(), content_type='image/png'),
+                    },
+                )
+                self.assertEqual(resp_edit.status_code, 302)
+                created.refresh_from_db()
+                self.assertNotEqual(created.image1.name, first_name)
+                self.assertEqual(mock_upload.call_count, 2)
+                mock_destroy.assert_not_called()
+            finally:
+                img_field.storage = orig_storage
+

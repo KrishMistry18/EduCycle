@@ -192,6 +192,15 @@ STORAGES = {
 }
 
 # Only enable Cloudinary if CLOUDINARY_URL is explicitly configured and package is available
+CLOUDINARY_MEDIA_PREFIX = os.environ.get('CLOUDINARY_MEDIA_PREFIX', 'media').strip('/')
+CLOUDINARY_ASSET_FOLDER = os.environ.get('CLOUDINARY_ASSET_FOLDER', 'media/item_images').strip('/')
+CLOUDINARY_ALLOW_DELETE = _env_bool('CLOUDINARY_ALLOW_DELETE', default=False)
+CLOUDINARY_REQUEST_TIMEOUT = int(os.environ.get('CLOUDINARY_REQUEST_TIMEOUT', '10'))
+CLOUDINARY_STORAGE = {
+    'PREFIX': f'{CLOUDINARY_MEDIA_PREFIX}/' if CLOUDINARY_MEDIA_PREFIX else '',
+    'SECURE': True,
+}
+
 _cloudinary_url = os.environ.get('CLOUDINARY_URL', '').strip()
 if _cloudinary_url:
     try:
@@ -207,7 +216,7 @@ if _cloudinary_url:
         INSTALLED_APPS.append('cloudinary_storage')
         INSTALLED_APPS.append('cloudinary')
         STORAGES['default'] = {
-            'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+            'BACKEND': 'hub.storage.DynamicFolderCloudinaryStorage',
         }
 
 # ─── Default PK ───────────────────────────────────────────────

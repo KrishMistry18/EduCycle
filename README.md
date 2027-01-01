@@ -70,7 +70,7 @@ flowchart LR
 | Backend | Django 5.2 LTS, Django REST Framework | WSGI deployment (`EduCycle/wsgi.py`, no auto-migrate) |
 | Auth | Django Sessions + SimpleJWT (`HS256`) | 30-min access / 7-day rotating refresh tokens; auth route throttling |
 | Database | PostgreSQL (Supabase) via `DATABASE_URL`; SQLite locally | Check constraints, unique constraints, atomic transactions |
-| Media Storage | Local `media/` or Cloudinary (`CLOUDINARY_URL`) | `firebase_admin` is **not** imported anywhere in the app |
+| Media Storage | Local `media/` or Cloudinary Dynamic Folders (`CLOUDINARY_URL`) | Custom `hub.storage.DynamicFolderCloudinaryStorage` (`asset_folder`, `overwrite=False`); `firebase_admin` is **not** imported |
 | Static Files | WhiteNoise (`CompressedStaticFilesStorage`) | Bundled via `collectstatic` |
 | Payments | Stripe SDK, Razorpay (optional SDK), Cash on Delivery | Online gateways fail closed when unconfigured |
 | Frontend | Django Templates, Bootstrap 5.3, Font Awesome 6, Vanilla JS | Responsive mobile/desktop + dark/light toggle |
@@ -125,7 +125,10 @@ python manage.py runserver
 | `CORS_ALLOWED_ORIGINS` | Production | Explicit frontend origins allowed to call `/api/` |
 | `DATABASE_URL` | Production | PostgreSQL URI (empty = local SQLite) |
 | `DB_SSL_REQUIRE` | Optional | Defaults to `True` for PostgreSQL |
-| `CLOUDINARY_URL` | Optional | `cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>` |
+| `CLOUDINARY_URL` | Optional | `cloudinary://<API_KEY>:<API_SECRET>@<CLOUD_NAME>` (supports least-privilege `Media Library User` + folder `Contributor`) |
+| `CLOUDINARY_MEDIA_PREFIX` | Optional | Public ID prefix (default: `media`) |
+| `CLOUDINARY_ASSET_FOLDER` | Optional | Dynamic Folders destination (default: `media/item_images`) |
+| `CLOUDINARY_ALLOW_DELETE` | Optional | Defaults to `False` (compatible with `Contributor` keys; skips `destroy()`) |
 | `SERVE_MEDIA` | Optional | Defaults to `True` for bundled sample assets |
 | `STRIPE_PUBLISHABLE_KEY` | Optional | `pk_test_...` or `pk_live_...` |
 | `STRIPE_SECRET_KEY` | Optional | `sk_test_...` or `sk_live_...` |
@@ -151,9 +154,10 @@ python manage.py collectstatic --noinput --dry-run
 **Latest Verified Results (local SQLite test DB):**
 - `manage.py check`: **0 issues**
 - `makemigrations --check --dry-run`: **No changes detected**
-- `manage.py test hub`: **35 passed, 0 failed, 0 skipped** (91.85s)
+- `manage.py test hub`: **43 passed, 0 failed, 0 skipped** (includes 8 `DynamicFolderCloudinaryStorage` tests)
 - `collectstatic --noinput --dry-run`: **162 static files** processed
 - `pip check`: **No broken requirements**
+- `pip-audit -r requirements.txt`: **1 advisory** — `pillow 13.0.0` (`CVE-2026-137940`, no fix version yet; requires `PIL.ImageMath` divide/modulo on a mode-`I` TIFF — EduCycle never calls `ImageMath` and rejects TIFF uploads)
 
 > Note: Automated checkout concurrency/locking tests run on SQLite and verify conditional atomic `F()` updates and idempotency keys. True PostgreSQL row-level locking (`SELECT ... FOR UPDATE`) must be verified against a real PostgreSQL instance.
 
