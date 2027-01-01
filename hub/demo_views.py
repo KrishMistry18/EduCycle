@@ -2,8 +2,9 @@
 Public, session-isolated recruiter demo for EduCycle.
 
 Guarantees:
-- Zero writes to database tables (all state lives in request.session).
-- Zero calls to Stripe, Razorpay, Cloudinary, or external payment/storage APIs.
+- No marketplace record writes (demo state lives in request.session).
+- No Stripe, Razorpay, or authenticated storage API calls. Product photographs
+  use fixed public Cloudinary delivery URLs, requiring no API credentials.
 - Zero exposure of real user accounts, emails, messages, or private listings.
 - Clearly labeled synthetic sample catalog and simulated checkout.
 """
@@ -29,7 +30,7 @@ DEMO_CATALOG = [
         'seller_name': 'Aarav P. (Demo Seller)',
         'desired_swap_item': 'Operating System Concepts Textbook',
         'description': 'Clean hardcover copy with zero highlighting. Ideal for Data Structures and Algorithms coursework.',
-        'image_url': '/media/item_images/algorithms_book_1780823773471.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/algorithms_book_1780823773471.png',
     },
     {
         'id': 'demo-calc',
@@ -42,7 +43,7 @@ DEMO_CATALOG = [
         'seller_name': 'Meera S. (Demo Seller)',
         'desired_swap_item': 'Mini Drafter or Engineering Drawing Kit',
         'description': 'Solar + battery scientific calculator, all keys responsive, includes slide-on hard cover.',
-        'image_url': '/media/item_images/casio_calculator_1780823738291.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/casio_calculator_1780823738291.png',
     },
     {
         'id': 'demo-drafter',
@@ -55,7 +56,7 @@ DEMO_CATALOG = [
         'seller_name': 'Rohan K. (Demo Seller)',
         'desired_swap_item': 'Breadboard Kit',
         'description': 'Smooth steel arms and accurate protractor scale. Comes with carrying pouch.',
-        'image_url': '/media/item_images/mini_drafter_1780824465876.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/mini_drafter_1780824465876.png',
     },
     {
         'id': 'demo-labcoat',
@@ -68,7 +69,7 @@ DEMO_CATALOG = [
         'seller_name': 'Ananya R. (Demo Seller)',
         'desired_swap_item': 'Graph Sheets / Lab Manual',
         'description': '100% cotton size M lab coat washed and pressed, paired with anti-fog safety goggles.',
-        'image_url': '/media/item_images/lab_coat_1780823751372.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/lab_coat_1780823751372.png',
     },
     {
         'id': 'demo-breadboard',
@@ -81,7 +82,7 @@ DEMO_CATALOG = [
         'seller_name': 'Dev M. (Demo Seller)',
         'desired_swap_item': 'Mechanical Pencil Set',
         'description': 'Unused breadboard bundle for digital logic and Arduino lab assignments.',
-        'image_url': '/media/item_images/breadboard_1780824385364.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/breadboard_1780824385364.png',
     },
     {
         'id': 'demo-fridge',
@@ -94,7 +95,7 @@ DEMO_CATALOG = [
         'seller_name': 'Kabir V. (Demo Seller)',
         'desired_swap_item': '',
         'description': 'Energy-efficient dorm fridge, quiet compressor, graduating senior moving out.',
-        'image_url': '/media/item_images/mini_fridge_1780823762670.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/mini_fridge_1780823762670.png',
     },
     {
         'id': 'demo-mathset',
@@ -107,7 +108,7 @@ DEMO_CATALOG = [
         'seller_name': 'Priya N. (Demo Seller)',
         'desired_swap_item': 'Technical Folders',
         'description': 'Complete geometry instruments and reference sheets used for one semester.',
-        'image_url': '/media/item_images/math_set_1780823724516.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/math_set_1780823724516.png',
     },
     {
         'id': 'demo-board',
@@ -120,7 +121,7 @@ DEMO_CATALOG = [
         'seller_name': 'Nisha T. (Demo Seller)',
         'desired_swap_item': 'Set Squares',
         'description': 'Sturdy smooth drafting surface with T-square edge, ready for architecture or engineering labs.',
-        'image_url': '/media/item_images/drawing_board_1780824341469.png',
+        'image_url': 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/drawing_board_1780824341469.png',
     },
 ]
 

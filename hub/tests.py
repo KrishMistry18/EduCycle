@@ -563,6 +563,23 @@ class FileUploadSecurityTests(TestCase):
 
 
 class PublicDemoIsolationTests(TestCase):
+    @override_settings(DEBUG=False, SERVE_MEDIA=False)
+    def test_demo_catalog_uses_public_delivery_images(self):
+        from .demo_views import DEMO_CATALOG
+
+        expected_prefix = 'https://res.cloudinary.com/dphufuuhb/image/upload/media/item_images/'
+        response = self.client.get(reverse('demo_home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(DEMO_CATALOG), 8)
+        self.assertEqual(len({item['image_url'] for item in DEMO_CATALOG}), 8)
+        for item in DEMO_CATALOG:
+            with self.subTest(item=item['id']):
+                self.assertTrue(item['image_url'].startswith(expected_prefix))
+                self.assertContains(response, f'src="{item["image_url"]}"')
+                detail = self.client.get(reverse('demo_item_detail', args=[item['id']]))
+                self.assertEqual(detail.status_code, 200)
+                self.assertContains(detail, f'src="{item["image_url"]}"')
+
     def test_demo_full_flow_writes_zero_database_records(self):
         before = (
             Item.objects.count(),
